@@ -1,0 +1,44 @@
+# k8s/shipping-service.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shipping-service
+  namespace: ecommerce
+  labels:
+    app: shipping-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shipping-service
+  template:
+    metadata:
+      labels:
+        app: shipping-service
+    spec:
+      containers:
+      - name: shipping-service
+        image: ghcr.io/nikofebrianur/shipping-service:1.0.0 # Ganti dengan username GitHub Anda
+        ports:
+        - containerPort: 8080
+        env:
+        - name: AMQP_URL
+          value: "amqp://user:password@rabbitmq:5672" # Sesuaikan dengan nama service RabbitMQ Anda
+        - name: PORT
+          value: "8080" # Port yang digunakan oleh aplikasi Node.js
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shipping-service
+  namespace: ecommerce
+  labels:
+    app: shipping-service
+spec:
+  selector:
+    app: shipping-service
+  ports:
+    - protocol: TCP
+      port: 8080 # Port yang akan di-expose oleh service
+      targetPort: 8080 # Port container
+  type: ClusterIP # Agar service hanya bisa diakses dari dalam cluster

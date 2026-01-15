@@ -1,0 +1,44 @@
+# k8s/order-service.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  namespace: ecommerce
+  labels:
+    app: order-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:
+      containers:
+      - name: order-service
+        image: ghcr.io/nikofebrianur/order-service:1.0.0 # Ganti dengan username GitHub Anda
+        ports:
+        - containerPort: 8080
+        env:
+        - name: AMQP_URL
+          value: "amqp://user:password@rabbitmq:5672" # Sesuaikan dengan nama service RabbitMQ Anda
+        - name: PORT
+          value: "8080" # Port yang digunakan oleh aplikasi Node.js
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+  namespace: ecommerce
+  labels:
+    app: order-service
+spec:
+  selector:
+    app: order-service
+  ports:
+    - protocol: TCP
+      port: 8080 # Port yang akan di-expose oleh service
+      targetPort: 8080 # Port container
+  type: ClusterIP # Agar service hanya bisa diakses dari dalam cluster

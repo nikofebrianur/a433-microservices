@@ -1,0 +1,36 @@
+# k8s/istio-gateway.yaml
+apiVersion: networking.istio.io/v1alpha3
+kind: Gateway
+metadata:
+  name: ecommerce-gateway
+  namespace: ecommerce
+spec:
+  selector:
+    istio: ingressgateway # Gunakan ingressgateway default Istio
+  servers:
+  - port:
+      number: 80
+      name: http
+      protocol: HTTP
+    hosts:
+    - "*" # Menerima semua host. Di lingkungan produksi, Anda akan menentukan nama domain di sini.
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: order-service-vs
+  namespace: ecommerce
+spec:
+  hosts:
+  - "*" # Menerima semua host. Atau nama domain yang spesifik.
+  gateways:
+  - ecommerce-gateway # Mengikat VirtualService ini ke Gateway yang telah dibuat
+  http:
+  - match:
+    - uri:
+        prefix: /order # Rute untuk endpoint /order
+    route:
+    - destination:
+        host: order-service.ecommerce.svc.cluster.local # Nama service di Kubernetes
+        port:
+          number: 8080 # Port service order-service

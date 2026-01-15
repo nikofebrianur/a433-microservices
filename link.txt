@@ -1,0 +1,6 @@
+GitHub Packages for order-service: ghcr.io/nikofebrianur/order-service:1.0.0
+GitHub Packages for shipping-service: ghcr.io/nikofebrianur/shipping-service:1.0.0
+
+Detail GitHub Packages URLs:
+https://github.com/users/nikofebrianur/packages/container/package/order-service
+https://github.com/users/nikofebrianur/packages/container/package/shipping-service
